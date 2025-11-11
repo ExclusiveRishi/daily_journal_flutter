@@ -20,7 +20,7 @@ class _AppState extends State<App> {
 
   @override
   Widget build(BuildContext context) {
-    FileHandler.getCurrentDirectory.then((_filepath) => FileReader.instance.readFile(_filepath));
+    FileHandler.getCurrentDirectory.then((filepath) => FileReader.instance.readFile(filepath));
     return MaterialApp(
       title: 'Daily Journal',
       theme: ThemeData.light(),

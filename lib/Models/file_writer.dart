@@ -19,8 +19,8 @@ class FileWriter {
     }
     _busy = true;
     try {
-      final _filePath = await FileHandler.getCurrentDirectory;
-      var file = await File(_filePath).writeAsString(content);
+      final filePath = await FileHandler.getCurrentDirectory;
+      var file = await File(filePath).writeAsString(content);
     } finally {
       _busy = false;
     }
