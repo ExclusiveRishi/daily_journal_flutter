@@ -10,44 +10,61 @@ class CustomTextBox extends StatefulWidget {
 }
 
 class _TextBox extends State<CustomTextBox> {
-  @override
-  Widget build(BuildContext context) {
+  late final TextEditingController controller;
 
-    final _controller = TextEditingController(
+  @override
+  void initState() {
+    super.initState();
+    controller = TextEditingController(
       text: FileReader.instance.lastContents,
     );
 
+    // If you need to update the controller when FileReader changes:
+    FileReaderNotifier.instance.addListener(_onFileReaderChanged);
+  }
+
+  void _onFileReaderChanged() {
+    // Only update if the text actually changed from external source
+    if (controller.text != FileReader.instance.lastContents) {
+      controller.text = FileReader.instance.lastContents!;
+    }
+  }
+
+  @override
+  void dispose() {
+    FileReaderNotifier.instance.removeListener(_onFileReaderChanged);
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Column(
       children: [
         Expanded(
           child: Container(
             color: Theme.of(context).colorScheme.secondaryContainer,
-            padding: EdgeInsets.all(20),
-            child: ListenableBuilder(
-              listenable: FileReaderNotifier.instance,
-              builder: (context, child) {
-                return Focus(
-                  child: TextField(
-                    controller: _controller,
-                    expands: true,
-                    maxLines: null,
-                    minLines: null,
-                    autofocus: true,
-                    autocorrect: true,
-                    decoration: InputDecoration(
-                      border: InputBorder.none,
-                      hintText: "Start journaling your thoughts...",
-                    ),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.onSecondaryContainer,
-                    ),
-                  ),
-                  onFocusChange: (hasFocus) {
-                    if (!hasFocus) {
-                      FileWriter.instance.writeFile(_controller.text);
-                    }
-                  },
-                );
+            padding: const EdgeInsets.all(20),
+            child: Focus(
+              child: TextField(
+                controller: controller,
+                expands: true,
+                maxLines: null,
+                minLines: null,
+                autofocus: true,
+                autocorrect: true,
+                decoration: const InputDecoration(
+                  border: InputBorder.none,
+                  hintText: "Start journaling your thoughts...",
+                ),
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSecondaryContainer,
+                ),
+              ),
+              onFocusChange: (hasFocus) {
+                if (!hasFocus) {
+                  FileWriter.instance.writeFile(controller.text);
+                }
               },
             ),
           ),
